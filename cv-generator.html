@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولّد السيرة الذاتية</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f5f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  header h1 { font-size: 20px; font-weight: 500; }
+  header span { font-size: 13px; color: #999; margin-right: auto; }
+
+  .container {
+    max-width: 960px;
+    margin: 32px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .form-side { display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    border: 1px solid #e8e8e8;
+  }
+
+  .card h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 5px;
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1a1a1a;
+    background: #fafafa;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #1a1a1a;
+    background: #fff;
+  }
+
+  textarea { resize: vertical; min-height: 72px; }
+
+  .btn-generate {
+    width: 100%;
+    padding: 13px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .btn-generate:hover { background: #333; }
+
+  /* CV Preview */
+  .preview-side { position: sticky; top: 20px; height: fit-content; }
+
+  .cv-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e8e8e8;
+    overflow: hidden;
+  }
+
+  .cv-header {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 28px 28px 24px;
+  }
+
+  .cv-name { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+  .cv-title { font-size: 14px; color: #aaa; margin-bottom: 16px; }
+
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 12px;
+    color: #ccc;
+  }
+
+  .cv-contact span { display: flex; align-items: center; gap: 5px; }
+
+  .cv-body { padding: 24px 28px; }
+
+  .cv-section { margin-bottom: 22px; }
+  .cv-section:last-child { margin-bottom: 0; }
+
+  .cv-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+
+  .cv-section p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .cv-item { margin-bottom: 10px; }
+  .cv-item-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .cv-item-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+  .cv-item-date { font-size: 12px; color: #888; }
+  .cv-item-sub { font-size: 12px; color: #666; margin-top: 2px; }
+
+  .skills-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-tag {
+    background: #f0f0eb;
+    color: #1a1a1a;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .cv-actions {
+    padding: 16px 24px;
+    border-top: 1px solid #e8e8e8;
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-action {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .btn-print {
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+  }
+
+  .btn-print:hover { background: #333; }
+
+  .btn-copy {
+    background: transparent;
+    color: #1a1a1a;
+    border: 1px solid #e0e0e0;
+  }
+
+  .btn-copy:hover { background: #f5f5f0; }
+
+  .placeholder-msg {
+    text-align: center;
+    padding: 48px 24px;
+    color: #bbb;
+    font-size: 14px;
+  }
+
+  .placeholder-msg div { font-size: 32px; margin-bottom: 10px; }
+
+  @media print {
+    header, .form-side, .cv-actions { display: none; }
+    .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+    .preview-side { position: static; }
+    .cv-card { border: none; border-radius: 0; }
+  }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+    .preview-side { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="width:32px;height:32px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+  </div>
+  <h1>مولّد السيرة الذاتية</h1>
+  <span>أدخل معلوماتك ← احصل على CV احترافي</span>
+</header>
+
+<div class="container">
+
+  <!-- FORM -->
+  <div class="form-side">
+
+    <div class="card">
+      <h2>👤 المعلومات الشخصية</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>الاسم الكامل</label>
+          <input id="name" placeholder="يارا محمد الحويطات" oninput="updateCV()">
+        </div>
+        <div class="field">
+          <label>المسمى الوظيفي</label>
+          <input id="job-title" placeholder="مطورة برمجيات" oninput="updateCV()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input id="email" placeholder="yara@email.com" oninput="updateCV()">
+        </div>
+        <div class="field">
+          <label>رقم الجوال</label>
+          <input id="phone" placeholder="+966 5X XXX XXXX" oninput="updateCV()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>المدينة</label>
+          <input id="city" placeholder="الرياض" oninput="updateCV()">
+        </div>
+        <div class="field">
+          <label>LinkedIn / GitHub</label>
+          <input id="link" placeholder="linkedin.com/in/yara" oninput="updateCV()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎓 التعليم</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>الجامعة / المعهد</label>
+          <input id="school" placeholder="جامعة الملك عبدالعزيز" oninput="updateCV()">
+        </div>
+        <div class="field">
+          <label>التخصص</label>
+          <input id="major" placeholder="هندسة البرمجيات" oninput="updateCV()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>الدرجة العلمية</label>
+          <input id="degree" placeholder="بكالوريوس" oninput="updateCV()">
+        </div>
+        <div class="field">
+          <label>سنة التخرج</label>
+          <input id="grad-year" placeholder="2026" oninput="updateCV()">
+        </div>
+      </div>
+      <div class="field">
+        <label>المعدل التراكمي (اختياري)</label>
+        <input id="gpa" placeholder="4.5 / 5.0" oninput="updateCV()">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💼 الخبرة العملية</h2>
+      <div class="field">
+        <label>المسمى الوظيفي والجهة</label>
+        <input id="exp-title" placeholder="متدربة — شركة سدايا" oninput="updateCV()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>من</label>
+          <input id="exp-from" placeholder="يونيو 2024" oninput="updateCV()">
+        </div>
+        <div class="field">
+          <label>إلى</label>
+          <input id="exp-to" placeholder="سبتمبر 2024" oninput="updateCV()">
+        </div>
+      </div>
+      <div class="field">
+        <label>وصف ما عملت عليه</label>
+        <textarea id="exp-desc" placeholder="طورت واجهة مستخدم لتطبيق ويب باستخدام React، وعملت مع فريق من 5 أشخاص..." oninput="updateCV()"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🚀 المشاريع</h2>
+      <div class="field">
+        <label>اسم المشروع</label>
+        <input id="proj-name" placeholder="مساعد الأخطاء التقني" oninput="updateCV()">
+      </div>
+      <div class="field">
+        <label>وصف المشروع</label>
+        <textarea id="proj-desc" placeholder="برنامج ذكاء اصطناعي يحلل رسائل الأخطاء البرمجية ويقترح الحلول تلقائياً..." oninput="updateCV()"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚡ المهارات واللغات</h2>
+      <div class="field">
+        <label>المهارات التقنية (افصل بينها بفاصلة)</label>
+        <input id="skills" placeholder="Python, JavaScript, React, Git, VS Code" oninput="updateCV()">
+      </div>
+      <div class="field">
+        <label>اللغات</label>
+        <input id="languages" placeholder="العربية (أصلية)، الإنجليزية (B2)" oninput="updateCV()">
+      </div>
+      <div class="field">
+        <label>نبذة شخصية (اختياري)</label>
+        <textarea id="summary" placeholder="طالبة هندسة برمجيات شغوفة بالذكاء الاصطناعي وحل المشاكل التقنية..." oninput="updateCV()"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-side">
+    <div class="cv-card" id="cv-card">
+      <div class="placeholder-msg" id="placeholder">
+        <div>📄</div>
+        ابدأ بكتابة معلوماتك<br>وسيظهر CV هنا فوراً
+      </div>
+      <div id="cv-content" style="display:none">
+        <div class="cv-header">
+          <div class="cv-name" id="cv-name">—</div>
+          <div class="cv-title" id="cv-job-title"></div>
+          <div class="cv-contact" id="cv-contact"></div>
+        </div>
+        <div class="cv-body">
+          <div class="cv-section" id="sec-summary" style="display:none">
+            <div class="cv-section-title">نبذة</div>
+            <p id="cv-summary"></p>
+          </div>
+          <div class="cv-section" id="sec-edu">
+            <div class="cv-section-title">التعليم</div>
+            <div class="cv-item">
+              <div class="cv-item-header">
+                <div class="cv-item-name" id="cv-school">—</div>
+                <div class="cv-item-date" id="cv-grad-year"></div>
+              </div>
+              <div class="cv-item-sub" id="cv-major"></div>
+              <div class="cv-item-sub" id="cv-gpa"></div>
+            </div>
+          </div>
+          <div class="cv-section" id="sec-exp" style="display:none">
+            <div class="cv-section-title">الخبرة العملية</div>
+            <div class="cv-item">
+              <div class="cv-item-header">
+                <div class="cv-item-name" id="cv-exp-title"></div>
+                <div class="cv-item-date" id="cv-exp-dates"></div>
+              </div>
+              <div class="cv-item-sub" id="cv-exp-desc" style="margin-top:6px;line-height:1.6"></div>
+            </div>
+          </div>
+          <div class="cv-section" id="sec-proj" style="display:none">
+            <div class="cv-section-title">المشاريع</div>
+            <div class="cv-item">
+              <div class="cv-item-name" id="cv-proj-name"></div>
+              <div class="cv-item-sub" id="cv-proj-desc" style="margin-top:4px;line-height:1.6"></div>
+            </div>
+          </div>
+          <div class="cv-section" id="sec-skills" style="display:none">
+            <div class="cv-section-title">المهارات</div>
+            <div class="skills-list" id="cv-skills"></div>
+          </div>
+          <div class="cv-section" id="sec-lang" style="display:none">
+            <div class="cv-section-title">اللغات</div>
+            <p id="cv-languages" style="font-size:13px;color:#444"></p>
+          </div>
+        </div>
+      </div>
+      <div class="cv-actions" id="cv-actions" style="display:none">
+        <button class="btn-action btn-print" onclick="window.print()">🖨️ طباعة / PDF</button>
+        <button class="btn-action btn-copy" onclick="copyText()">📋 نسخ النص</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function updateCV() {
+  const name = document.getElementById('name').value.trim();
+  const hasContent = name.length > 0;
+
+  document.getElementById('placeholder').style.display = hasContent ? 'none' : 'block';
+  document.getElementById('cv-content').style.display = hasContent ? 'block' : 'none';
+  document.getElementById('cv-actions').style.display = hasContent ? 'flex' : 'none';
+
+  if (!hasContent) return;
+
+  document.getElementById('cv-name').textContent = name || '—';
+  document.getElementById('cv-job-title').textContent = document.getElementById('job-title').value;
+
+  const contact = [];
+  if (document.getElementById('email').value) contact.push(`✉ ${document.getElementById('email').value}`);
+  if (document.getElementById('phone').value) contact.push(`📞 ${document.getElementById('phone').value}`);
+  if (document.getElementById('city').value) contact.push(`📍 ${document.getElementById('city').value}`);
+  if (document.getElementById('link').value) contact.push(`🔗 ${document.getElementById('link').value}`);
+  document.getElementById('cv-contact').innerHTML = contact.map(c => `<span>${c}</span>`).join('');
+
+  const summary = document.getElementById('summary').value;
+  document.getElementById('sec-summary').style.display = summary ? 'block' : 'none';
+  document.getElementById('cv-summary').textContent = summary;
+
+  document.getElementById('cv-school').textContent = document.getElementById('school').value || '—';
+  document.getElementById('cv-major').textContent =
+    [document.getElementById('degree').value, document.getElementById('major').value].filter(Boolean).join(' — ');
+  document.getElementById('cv-grad-year').textContent = document.getElementById('grad-year').value;
+  const gpa = document.getElementById('gpa').value;
+  document.getElementById('cv-gpa').textContent = gpa ? `المعدل: ${gpa}` : '';
+
+  const expTitle = document.getElementById('exp-title').value;
+  document.getElementById('sec-exp').style.display = expTitle ? 'block' : 'none';
+  document.getElementById('cv-exp-title').textContent = expTitle;
+  const from = document.getElementById('exp-from').value;
+  const to = document.getElementById('exp-to').value;
+  document.getElementById('cv-exp-dates').textContent = [from, to].filter(Boolean).join(' — ');
+  document.getElementById('cv-exp-desc').textContent = document.getElementById('exp-desc').value;
+
+  const projName = document.getElementById('proj-name').value;
+  document.getElementById('sec-proj').style.display = projName ? 'block' : 'none';
+  document.getElementById('cv-proj-name').textContent = projName;
+  document.getElementById('cv-proj-desc').textContent = document.getElementById('proj-desc').value;
+
+  const skills = document.getElementById('skills').value;
+  document.getElementById('sec-skills').style.display = skills ? 'block' : 'none';
+  document.getElementById('cv-skills').innerHTML = skills
+    .split(',').map(s => s.trim()).filter(Boolean)
+    .map(s => `<span class="skill-tag">${s}</span>`).join('');
+
+  const langs = document.getElementById('languages').value;
+  document.getElementById('sec-lang').style.display = langs ? 'block' : 'none';
+  document.getElementById('cv-languages').textContent = langs;
+}
+
+function copyText() {
+  const name = document.getElementById('name').value;
+  const title = document.getElementById('job-title').value;
+  const email = document.getElementById('email').value;
+  const phone = document.getElementById('phone').value;
+  const city = document.getElementById('city').value;
+  const school = document.getElementById('school').value;
+  const major = document.getElementById('major').value;
+  const degree = document.getElementById('degree').value;
+  const year = document.getElementById('grad-year').value;
+  const expT = document.getElementById('exp-title').value;
+  const expD = document.getElementById('exp-desc').value;
+  const projN = document.getElementById('proj-name').value;
+  const projD = document.getElementById('proj-desc').value;
+  const skills = document.getElementById('skills').value;
+  const langs = document.getElementById('languages').value;
+  const summary = document.getElementById('summary').value;
+
+  let text = `${name}\n${title}\n${[email,phone,city].filter(Boolean).join(' | ')}\n\n`;
+  if (summary) text += `نبذة\n${summary}\n\n`;
+  text += `التعليم\n${degree} ${major} — ${school} (${year})\n\n`;
+  if (expT) text += `الخبرة\n${expT}\n${expD}\n\n`;
+  if (projN) text += `المشاريع\n${projN}\n${projD}\n\n`;
+  if (skills) text += `المهارات\n${skills}\n\n`;
+  if (langs) text += `اللغات\n${langs}`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = '✅ تم النسخ!';
+    setTimeout(() => btn.textContent = '📋 نسخ النص', 2000);
+  });
+}
+</script>
+</body>
+</html>
